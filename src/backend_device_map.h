@@ -29,6 +29,12 @@ template <>
 struct IsSupportedCombination<BackendType::kNccl, Device::Type::kHygon>
     : std::true_type {};
 
+// Mars (HPCC) reuses the generic NCCL backend via HPCC's NCCL-compat
+// cu-bridge header (nccl.h -> libhccl.so).
+template <>
+struct IsSupportedCombination<BackendType::kNccl, Device::Type::kMars>
+    : std::true_type {};
+
 template <>
 struct IsSupportedCombination<BackendType::kMccl, Device::Type::kMetax>
     : std::true_type {};

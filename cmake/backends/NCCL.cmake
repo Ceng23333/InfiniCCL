@@ -34,6 +34,14 @@ function(_infiniccl_find_nccl prefix required include_output library_output defi
         set(_definitions INFINI_CCL_USE_RCCL)
         list(APPEND _library_suffixes rccl/lib)
         message(STATUS "Hygon detected. Searching for NCCL-compatible RCCL in ${_hints}")
+    elseif(WITH_MARS)
+        # HPCC ships an NCCL-compat cu-bridge header (nccl.h typedef'ing
+        # nccl* to hccl* and linking libhccl.so).
+        infiniccl_collect_mars_hints(_hints)
+        set(_header_names nccl.h)
+        set(_library_names hccl)
+        list(APPEND _include_suffixes tools/cu-bridge/include)
+        message(STATUS "Mars detected. Searching for HPCC NCCL-compatible hccl in ${_hints}")
     endif()
     list(REMOVE_DUPLICATES _hints)
 
@@ -74,13 +82,32 @@ function(infiniccl_probe_nccl output)
 endfunction()
 
 function(infiniccl_configure_nccl include_output library_output definitions_output)
-    if(NOT WITH_NVIDIA AND NOT WITH_THEAD AND NOT WITH_ILUVATAR AND NOT WITH_HYGON)
+    if(NOT WITH_NVIDIA AND NOT WITH_THEAD AND NOT WITH_ILUVATAR AND NOT WITH_HYGON AND NOT WITH_MARS)
         message(FATAL_ERROR
-            "NCCL backend requires NVIDIA, T-Head, Iluvatar, or Hygon GPU support. "
-            "Please enable `WITH_NVIDIA`, `WITH_THEAD`, `WITH_ILUVATAR`, or `WITH_HYGON`.")
+            "NCCL backend requires NVIDIA, T-Head, Iluvatar, Hygon, or Mars GPU support. "
+            "Please enable `WITH_NVIDIA`, `WITH_THEAD`, `WITH_ILUVATAR`, `WITH_HYGON`, or `WITH_MARS`.")
     endif()
 
     _infiniccl_find_nccl(_INFINICCL_NCCL TRUE _include _library _definitions)
+
+    # Mars: the cu-bridge cuda-compat shims reference symbols provided by
+    # HPCC's libruntime_cu.so, so link it alongside libhccl.
+    if(WITH_MARS)
+        find_library(_INFINICCL_MARS_CU_LIB
+            NAMES runtime_cu
+            HINTS ${MARS_HPCC_PATH}/lib
+            REQUIRED)
+        list(APPEND _library "${_INFINICCL_MARS_CU_LIB}")
+    endif()
+
+    # Mars: the capability probes compile cu-bridge nccl.h, which
+    # `#include "hccl.h"` (resolved from the HPCC top-level include dir) and
+    # the cuda_runtime.h compat shims (resolved from the cu-bridge include
+    # dir, already carried by `_include`).
+    set(_extra_capability_includes)
+    if(WITH_MARS)
+        list(APPEND _extra_capability_includes ${MARS_INCLUDE_DIRS})
+    endif()
 
     set(_api_operations
         "AllToAll|ncclAlltoAll(nullptr, nullptr, 0, ncclFloat32, nullptr, nullptr)|ncclAllToAll(nullptr, nullptr, 0, ncclFloat32, nullptr, nullptr)"
@@ -93,6 +120,7 @@ function(infiniccl_configure_nccl include_output library_output definitions_outp
         OPS ${_api_operations}
         INCLUDES "${PROJECT_SOURCE_DIR}/src" "${_include}"
                  ${CUDAToolkit_INCLUDE_DIRS} ${HYGON_HIP_INCLUDE_DIR}
+                 ${_extra_capability_includes}
         LIBRARIES "${_library}"
         DEFINITIONS ${_definitions} ${HYGON_HIP_DEFINITIONS}
     )

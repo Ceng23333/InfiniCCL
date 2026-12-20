@@ -249,6 +249,19 @@ if(WITH_ASCEND)
     target_link_libraries(infiniccl PRIVATE ${ASCENDCL_LIB} ${ASCEND_NNOPBASE_LIB})
 endif()
 
+# Mars (HPCC/htcc)
+if(WITH_MARS)
+    list(APPEND DEVICE_LIST "mars")
+
+    file(GLOB_RECURSE MARS_SRCS "devices/mars/*.cc" "devices/mars/*.cpp")
+    target_sources(infiniccl PRIVATE ${MARS_SRCS})
+
+    # cu-bridge (cuda/nccl compat shims) first, then the HPCC top-level
+    # include dir (hcr/hc_runtime.h, hccl.h).
+    target_include_directories(infiniccl PRIVATE ${MARS_INCLUDE_DIRS})
+    target_link_libraries(infiniccl PRIVATE ${MARS_RUNTIME_LIB})
+endif()
+
 # Hygon
 if(WITH_HYGON)
     list(APPEND DEVICE_LIST "hygon")
