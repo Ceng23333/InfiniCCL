@@ -20,6 +20,9 @@ function(_infiniccl_find_nccl prefix required include_output library_output defi
     elseif(WITH_ILUVATAR)
         set(_hints /usr/local/corex)
         message(STATUS "Iluvatar detected. Searching for NCCL in ${_hints}")
+    elseif(WITH_QY)
+        list(APPEND _hints "${QY_ROOT}/sdk" "$ENV{QY_ROOT}/sdk"
+             /usr/local/dlgpu/sdk /usr/local/denglin/sdk)
     elseif(WITH_HYGON)
         infiniccl_collect_hygon_hints(_hints)
         if(HYGON_DTK_ROOT)
@@ -74,14 +77,17 @@ function(infiniccl_probe_nccl output)
 endfunction()
 
 function(infiniccl_configure_nccl include_output library_output definitions_output)
-    if(NOT WITH_NVIDIA AND NOT WITH_THEAD AND NOT WITH_ILUVATAR AND NOT WITH_HYGON)
+    if(NOT WITH_NVIDIA AND NOT WITH_THEAD AND NOT WITH_ILUVATAR AND NOT WITH_HYGON AND NOT WITH_QY)
         message(FATAL_ERROR
-            "NCCL backend requires NVIDIA, T-Head, Iluvatar, or Hygon GPU support. "
-            "Please enable `WITH_NVIDIA`, `WITH_THEAD`, `WITH_ILUVATAR`, or `WITH_HYGON`.")
+            "NCCL backend requires NVIDIA, T-Head, Iluvatar, Hygon, or QY GPU support. "
+            "Please enable `WITH_NVIDIA`, `WITH_THEAD`, `WITH_ILUVATAR`, `WITH_HYGON`, or `WITH_QY`.")
     endif()
 
     _infiniccl_find_nccl(_INFINICCL_NCCL TRUE _include _library _definitions)
 
+    if(WITH_QY)
+        set(_qy_include "${QY_SDK}/include")
+    endif()
     set(_api_operations
         "AllToAll|ncclAlltoAll(nullptr, nullptr, 0, ncclFloat32, nullptr, nullptr)|ncclAllToAll(nullptr, nullptr, 0, ncclFloat32, nullptr, nullptr)"
         "Scatter|ncclScatter(nullptr, nullptr, 0, ncclFloat32, 0, nullptr, nullptr)"
@@ -92,7 +98,7 @@ function(infiniccl_configure_nccl include_output library_output definitions_outp
         HEADER "backends/ccl/nccl/compat.h"
         OPS ${_api_operations}
         INCLUDES "${PROJECT_SOURCE_DIR}/src" "${_include}"
-                 ${CUDAToolkit_INCLUDE_DIRS} ${HYGON_HIP_INCLUDE_DIR}
+                 ${CUDAToolkit_INCLUDE_DIRS} ${HYGON_HIP_INCLUDE_DIR} ${_qy_include}
         LIBRARIES "${_library}"
         DEFINITIONS ${_definitions} ${HYGON_HIP_DEFINITIONS}
     )

@@ -135,6 +135,11 @@ struct DevicePriority<Device::Type::kCpu> {
 };
 
 template <>
+struct DevicePriority<Device::Type::kQy> {
+  static constexpr int value = 5;
+};
+
+template <>
 struct DevicePriority<Device::Type::kNvidia> {
   static constexpr int value = 5;
 };

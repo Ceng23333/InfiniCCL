@@ -14,6 +14,10 @@ template <Device::Type D>
 struct IsSupportedCombination<BackendType::kOmpi, D> : std::true_type {};
 
 template <>
+struct IsSupportedCombination<BackendType::kNccl, Device::Type::kQy>
+    : std::true_type {};
+
+template <>
 struct IsSupportedCombination<BackendType::kNccl, Device::Type::kNvidia>
     : std::true_type {};
 
