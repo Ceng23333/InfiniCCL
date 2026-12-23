@@ -20,7 +20,7 @@ struct Runtime<Device::Type::kQy> : CudaRuntime<Runtime<Device::Type::kQy>> {
 
   static constexpr Device::Type kDeviceType = Device::Type::kQy;
 
-  // Denglin overloads several cuda* entry points; wrap in forwarding lambdas
+  // QY overloads several cuda* entry points; wrap in forwarding lambdas
   // so a single candidate is selected (same pattern as InfiniRT QY).
   static constexpr auto Check =
       [](auto status, ReturnStatus err_code = ReturnStatus::kSystemError) {

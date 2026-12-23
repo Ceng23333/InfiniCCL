@@ -1,4 +1,4 @@
-// Exercise the public InfiniCCL API on two isolated Denglin GPUs.
+// Exercise the public InfiniCCL API on two isolated QY GPUs.
 // Run in a container with exactly two visible devices.
 #include <cuda_runtime.h>
 

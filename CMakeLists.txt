@@ -21,7 +21,7 @@ option(WITH_CAMBRICON   "Enable Cambricon MLU support"  OFF)
 option(WITH_ASCEND      "Enable Ascend NPU support"     OFF)
 option(WITH_HYGON       "Enable Hygon DCU support"      OFF)
 option(WITH_THEAD       "Enable T-Head PPU support"     OFF)
-option(WITH_QY          "Enable Denglin QY GPU support" OFF)
+option(WITH_QY          "Enable QY QY GPU support" OFF)
 
 set(WITH_CPU ON CACHE INTERNAL "CPU backend is always enabled")
 

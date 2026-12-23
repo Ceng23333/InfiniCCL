@@ -34,12 +34,12 @@ function(infiniccl_configure_qy)
     endif()
     if(NOT QY_ROOT OR NOT EXISTS "${QY_ROOT}/sdk/include/cuda_runtime.h")
         message(FATAL_ERROR
-            "`WITH_QY` is `ON` but Denglin QY SDK was not found. "
+            "`WITH_QY` is `ON` but QY QY SDK was not found. "
             "Set `QY_ROOT` (expected `sdk/include/cuda_runtime.h`).")
     endif()
-    set(QY_ROOT "${QY_ROOT}" CACHE PATH "Denglin QY SDK root" FORCE)
+    set(QY_ROOT "${QY_ROOT}" CACHE PATH "QY QY SDK root" FORCE)
     set(QY_SDK "${QY_ROOT}/sdk" PARENT_SCOPE)
-    set(QY_SDK "${QY_ROOT}/sdk" CACHE PATH "Denglin QY SDK path" FORCE)
+    set(QY_SDK "${QY_ROOT}/sdk" CACHE PATH "QY QY SDK path" FORCE)
     find_library(QY_CURT_LIB NAMES curt HINTS "${QY_ROOT}/sdk/lib" "${QY_ROOT}/sdk/lib64" REQUIRED)
     set(QY_CURT_LIB "${QY_CURT_LIB}" PARENT_SCOPE)
     include_directories("${QY_ROOT}/sdk/include")

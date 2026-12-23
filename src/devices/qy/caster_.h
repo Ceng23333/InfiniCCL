@@ -5,7 +5,7 @@
  * Repro patch (2026-12-11): restored QY cast specializations. The original
  * InfiniCCL pin 960ecca61858 ("QY NCCL") carrying this file was lost; the
  * upstream PR #90 head ships the backend without it. Mirrors
- * devices/nvidia/caster_.cuh — the Denglin DL SDK is CUDA-compatible
+ * devices/nvidia/caster_.cuh — the QY DL SDK is CUDA-compatible
  * (cuda_fp16.h / cuda_bf16.h, see devices/qy/data_type_.h).
  */
 
